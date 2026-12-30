@@ -9,3 +9,4 @@
 - Login is the company domain only; every /api route must stay behind it. Deploy with scripts/deploy.sh.
 - Page text comes from project data: use textContent, never innerHTML.
 - Phase 4: tables come from view SQL only; scheduled query SQL is not in Asset Inventory.
+- All five phases are done (README status table). Open idea: a one-permission bigquery.transfers.get role to read scheduled query SQL; add only if asked.
