@@ -10,8 +10,8 @@ Design: [docs/superpowers/specs/2026-12-30-blastradius-design.md](docs/superpowe
 | Design | Approved |
 | 1. Collector, graph, ranker (local) | Done |
 | 2. Gemini and web page (local) | Done |
-| 3. Cloud Run deploy and login | Deployed, waiting for a real sign-in check |
-| 4. Tables and regions | Not started |
+| 3. Cloud Run deploy and login | Deployed, sign-in check by a person pending |
+| 4. Tables and regions | Deployed |
 | 5. Testing and demo | Not started |
 
 ## Phase 1: core logic
@@ -49,3 +49,12 @@ can query every project the agent can read.
 
 To let it check another project, its owner enables the Cloud Asset API and grants
 `blastradius-agent` `roles/cloudasset.viewer`; then type that project ID on the page.
+
+## Phase 4: tables and regions
+Pick the kind of thing you are changing, or type a question.
+- **Tables** (`app/tables.py`): views and materialized views whose SQL reads it, views on
+  those views, Pub/Sub subscriptions writing into it, and access granted on the table.
+- **Regions** (`app/regions.py`): everything located there, zones included.
+
+Not detected: scheduled query SQL (listed as unchecked), dashboards, queries run by
+people or applications, global and multi-region resources.

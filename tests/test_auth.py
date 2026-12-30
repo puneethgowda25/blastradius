@@ -43,8 +43,8 @@ def app_with_login(claims=GOOD):
 
 @pytest.mark.parametrize("call", [
     lambda c: c.get("/api/projects"),
-    lambda c: c.get("/api/accounts?project=demo-project"),
-    lambda c: c.post("/api/ask", json={"project": "demo-project", "account": "a@b"}),
+    lambda c: c.get("/api/targets?project=demo-project"),
+    lambda c: c.post("/api/ask", json={"project": "demo-project", "target": "a@b"}),
 ])
 def test_signed_out_gets_no_data(call):
     assert call(app_with_login()).status_code == 401

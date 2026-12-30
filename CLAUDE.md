@@ -8,3 +8,4 @@
 - Scheduled queries' run-as account is not in Asset Inventory: keep reporting them as unchecked.
 - Login is the company domain only; every /api route must stay behind it. Deploy with scripts/deploy.sh.
 - Page text comes from project data: use textContent, never innerHTML.
+- Phase 4: tables come from view SQL only; scheduled query SQL is not in Asset Inventory.

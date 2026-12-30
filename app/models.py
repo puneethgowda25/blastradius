@@ -8,6 +8,7 @@ class Asset:
     name: str
     asset_type: str
     data: dict
+    location: str = ""
 
 
 @dataclass(frozen=True)

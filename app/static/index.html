@@ -21,11 +21,18 @@
         <input id="project" list="projects" autocomplete="off" spellcheck="false" disabled placeholder="Loading projects">
         <datalist id="projects"></datalist>
       </label>
-      <label class="field">Service account
-        <select id="account" disabled><option value="">Loading accounts</option></select>
+      <label class="field">What are you changing?
+        <select id="kind">
+          <option value="account">A service account</option>
+          <option value="table">A BigQuery table</option>
+          <option value="region">A region (outage)</option>
+        </select>
+      </label>
+      <label class="field wide"><span id="target-label">Service account</span>
+        <select id="target" disabled><option value="">Loading</option></select>
       </label>
       <label class="field wide">Or ask in your own words
-        <input id="question" maxlength="500" placeholder="what breaks if the billing account is deleted?" autocomplete="off">
+        <input id="question" maxlength="500" placeholder="what breaks if the orders table is deleted?" autocomplete="off">
       </label>
       <button id="go" type="submit" disabled>Trace impact</button>
     </form>
@@ -36,11 +43,11 @@
 
     <section id="result" hidden>
       <h2 id="headline"></h2>
-      <p id="target" class="mono"></p>
+      <p id="target-name" class="mono"></p>
       <div class="split">
         <figure>
           <svg id="map" viewBox="-220 -220 440 440" role="img" aria-label="Ring map of dependencies. The list beside it has the same information."></svg>
-          <figcaption><span class="key high">High: running</span><span class="key medium">Medium: runs later</span><span class="key low">Low: stopped</span></figcaption>
+          <figcaption><span class="key high"></span><span class="key medium"></span><span class="key low"></span></figcaption>
         </figure>
         <div>
           <p id="explanation"></p>
@@ -49,9 +56,8 @@
         </div>
       </div>
       <div class="facts">
-        <div><h3>Access it holds</h3><ul id="roles"></ul></div>
-        <div><h3>Who can act as it</h3><ul id="actors"></ul></div>
-        <div><h3>Not checked</h3><ul id="blind"></ul><p id="past"></p></div>
+        <div id="facts" class="group"></div>
+        <div><h3>Not checked</h3><ul id="blind"></ul><p id="note"></p></div>
       </div>
     </section>
   </main>

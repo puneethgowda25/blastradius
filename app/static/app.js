@@ -2,6 +2,8 @@
 const $ = id => document.getElementById(id);
 const SVG = "http://www.w3.org/2000/svg";
 const RADIUS = { HIGH: 90, MEDIUM: 145, LOW: 198 };
+const KINDS = { account: "Service account", table: "Table (dataset.table)", region: "Region" };
+let targets = null;
 
 // Text only, never innerHTML: resource names come from the project and are not trusted.
 function el(tag, text, className) {
@@ -32,30 +34,38 @@ function options(select, values, first) {
   select.replaceChildren(...(first ? [new Option(first, "")] : []), ...values.map(v => new Option(v, v)));
 }
 function ready() {
-  $("go").disabled = $("account").disabled || !($("account").value || $("question").value.trim());
+  $("go").disabled = !targets || !($("target").value || $("question").value.trim());
 }
 
-async function loadAccounts() {
+function fillTargets() {
+  const kind = $("kind").value;
+  $("target-label").textContent = KINDS[kind];
+  const values = targets?.[kind] ?? [];
+  options($("target"), values, values.length ? "Choose one" : "None found");
+  $("target").disabled = !values.length;
+  ready();
+}
+
+async function loadTargets() {
   const project = $("project").value.trim();
   if (!project) return;
-  $("account").disabled = true;
-  options($("account"), [], "Loading accounts");
+  targets = null;
+  $("target").disabled = true;
+  options($("target"), [], "Loading");
   $("result").hidden = true;
   ready();
   say(`Reading ${project}`, "busy");
   try {
-    const { accounts } = await call(`/api/accounts?project=${encodeURIComponent(project)}`);
+    const found = await call(`/api/targets?project=${encodeURIComponent(project)}`);
     if (project !== $("project").value.trim()) return;
-    options($("account"), accounts, accounts.length ? "Choose an account" : "No service accounts");
-    $("account").disabled = !accounts.length;
-    say(accounts.length ? "Pick a service account or type a question, then trace its impact."
-                        : `${project} has no service accounts to check.`);
+    targets = found;
+    say("Pick what you are changing, or type a question, then trace its impact.");
+    fillTargets();
   } catch (error) {
     if (project !== $("project").value.trim()) return;
-    options($("account"), [], "Not loaded");
+    options($("target"), [], "Not loaded");
     say(error.message, "error", error.setup);
   }
-  ready();
 }
 
 function drawMap(data) {
@@ -68,8 +78,8 @@ function drawMap(data) {
     svg("line", { x1: 0, y1: 0, x2: x, y2: y, class: "spoke" }, map);
     const group = svg("g", { class: `node ${use.level}` }, map);
     svg("circle", { cx: x, cy: y, r: 9 }, group);
-    const label = svg("text", { x: Math.max(-160, Math.min(160, x)), y: y + 23 }, group);
-    label.textContent = use.name.length > 22 ? use.name.slice(0, 21) + "…" : use.name;
+    const label = data.uses.length <= 12 && svg("text", { x: Math.max(-160, Math.min(160, x)), y: y + 23 }, group);
+    if (label) label.textContent = use.name.length > 22 ? use.name.slice(0, 21) + "…" : use.name;
     svg("title", {}, group).textContent = use.name;
     return group;
   });
@@ -79,10 +89,13 @@ function drawMap(data) {
 
 function show(data) {
   const count = data.uses.length;
-  $("headline").textContent = count
-    ? `${count} ${count === 1 ? "thing depends" : "things depend"} on this account`
-    : "No current use found";
-  $("target").textContent = data.account;
+  const many = count === 1 ? "thing" : "things";
+  $("headline").textContent = !count
+    ? (data.unchecked.length ? `No direct use found, ${data.unchecked.length} to check by hand` : "No current use found")
+    : data.kind === "region" ? `${count} ${many} in this region`
+    : `${count} ${count === 1 ? "thing depends" : "things depend"} on this ${data.noun}`;
+  $("target-name").textContent = data.target;
+  document.querySelectorAll("figcaption .key").forEach((key, i) => key.textContent = data.legend[i]);
   const nodes = drawMap(data);
   $("explanation").textContent = data.explanation ?? "The written explanation is unavailable. The facts below are complete.";
 
@@ -107,18 +120,25 @@ function show(data) {
     return item;
   }));
 
-  const list = (id, items, empty) => $(id).replaceChildren(...(items.length ? items : [empty]).map(t => el("li", t)));
-  list("roles", data.roles.map(r => `${r.role} on ${r.resource}`), "No direct roles found");
-  list("actors", data.actors.map(a => `${a.member} (${a.role})`), "Nobody found in this project");
-  list("blind", data.blind_spots, "");
-  $("past").textContent = `Also seen in ${data.past} past records (builds, old revisions, backups).`;
+  const list = items => {
+    const ul = el("ul");
+    ul.append(...items.map(t => el("li", t)));
+    return ul;
+  };
+  $("facts").replaceChildren(...data.facts.map(f => {
+    const block = el("div");
+    block.append(el("h3", f.title), list(f.items.length ? f.items : [f.empty]));
+    return block;
+  }));
+  $("blind").replaceChildren(...data.blind_spots.map(t => el("li", t)));
+  $("note").textContent = data.note;
   $("result").hidden = false;
 }
 
 $("form").addEventListener("submit", async event => {
   event.preventDefault();
   const question = $("question").value.trim();
-  const body = { project: $("project").value.trim(), question, account: question ? "" : $("account").value };
+  const body = { project: $("project").value.trim(), question, kind: $("kind").value, target: question ? "" : $("target").value };
   $("go").disabled = true;
   $("result").hidden = true;
   say("Tracing dependencies. This can take up to a minute.", "busy");
@@ -131,8 +151,9 @@ $("form").addEventListener("submit", async event => {
   }
   ready();
 });
-$("project").addEventListener("change", loadAccounts);
-$("account").addEventListener("change", () => { $("question").value = ""; ready(); });
+$("project").addEventListener("change", loadTargets);
+$("kind").addEventListener("change", () => { $("question").value = ""; fillTargets(); });
+$("target").addEventListener("change", () => { $("question").value = ""; ready(); });
 $("question").addEventListener("input", ready);
 
 function setTheme(theme) {
@@ -157,7 +178,7 @@ $("theme").addEventListener("click", () => {
     $("projects").replaceChildren(...projects.map(p => new Option(p)));
     $("project").value = first;
     $("project").disabled = false;
-    await loadAccounts();
+    await loadTargets();
   } catch (error) {
     say(error.message, "error");
   }

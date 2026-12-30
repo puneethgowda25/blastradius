@@ -15,7 +15,8 @@ def collect(project: str) -> tuple[list[Asset], list[Policy]]:
         "page_size": 1000,
     })
     assets = [Asset(a.name, a.asset_type,
-                    MessageToDict(a._pb.resource.data) if a.resource.data else {})
+                    MessageToDict(a._pb.resource.data) if a.resource.data else {},
+                    a.resource.location)
               for a in listing]
 
     found = client.search_all_iam_policies(request={"scope": f"projects/{project}", "page_size": 500})

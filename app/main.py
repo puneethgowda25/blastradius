@@ -5,6 +5,7 @@ import logging
 import os
 import re
 from pathlib import Path
+from typing import Literal
 
 from authlib.integrations.starlette_client import OAuthError
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
@@ -21,7 +22,9 @@ from app.collector import collect
 from app.config import AuthSettings, Settings
 from app.graph import ACCOUNT_TYPE, find_dependencies
 from app.projects import readable_projects
+from app.regions import list_regions, region_report
 from app.report import build_report
+from app.tables import list_tables, table_report
 
 STATIC = Path(__file__).parent / "static"
 PROJECT_ID = r"^[a-z][a-z0-9-]{4,28}[a-z0-9]$"
@@ -43,7 +46,8 @@ api = APIRouter(prefix="/api", dependencies=[Depends(current_user)])
 
 class Question(BaseModel):
     project: str = Field(pattern=PROJECT_ID)
-    account: str = Field(default="", max_length=200)
+    kind: Literal["account", "table", "region"] = "account"
+    target: str = Field(default="", max_length=200)
     question: str = Field(default="", max_length=500)
 
 
@@ -89,13 +93,26 @@ def projects():
     return {"default": default, "projects": sorted(set(found) | {default})}
 
 
-@api.get("/accounts")
-def accounts(project: str, request: Request):
+def targets_in(assets) -> dict[str, list[str]]:
+    return {"account": account_emails(assets), "table": list_tables(assets), "region": list_regions(assets)}
+
+
+def make_report(kind: str, target: str, assets, policies) -> dict | None:
+    if kind == "table":
+        return table_report(target, assets, policies)
+    if kind == "region":
+        return region_report(target.lower(), assets)
+    impact = find_dependencies(target, assets, policies)
+    return build_report(target, impact) if impact.found else None
+
+
+@api.get("/targets")
+def targets(project: str, request: Request):
     if not re.match(PROJECT_ID, project):
         return problem(422, "That is not a valid project ID.")
     request.state.project = project
     assets, _ = collect(project)
-    return {"accounts": account_emails(assets)}
+    return targets_in(assets)
 
 
 @api.post("/ask")
@@ -103,20 +120,20 @@ def ask(body: Question, request: Request):
     request.state.project = body.project
     assets, policies = collect(body.project)
 
-    email = body.account.strip()
-    if not email:
+    kind, target = body.kind, body.target.strip()
+    if not target:
+        picked = None
         try:
-            email = gemini.read_question(body.question, account_emails(assets))
+            picked = gemini.read_question(body.question, targets_in(assets))
         except Exception as error:
             log.warning("Gemini could not read the question: %s", error)
-        if not email:
-            return problem(422, "I could not tell which service account you mean. "
-                                "Pick one from the list. Only service accounts work so far.")
+        if not picked:
+            return problem(422, "I could not tell what you mean. Pick it from the list.")
+        kind, target = picked
 
-    impact = find_dependencies(email, assets, policies)
-    if not impact.found:
-        return problem(404, f"{email} is not a service account in {body.project}.")
-    report = build_report(email, impact)
+    report = make_report(kind, target, assets, policies)
+    if report is None:
+        return problem(404, f"{target} was not found as a {kind} in {body.project}.")
     try:
         report["explanation"] = gemini.explain(report) or None
     except Exception as error:
