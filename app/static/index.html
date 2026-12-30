@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BlastRadius: what depends on this?</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header>
+    <h1>Blast<span>Radius</span></h1>
+    <p>Read-only. It never changes your project.</p>
+    <button type="button" id="theme" class="quiet">Light theme</button>
+    <a id="logout" href="/logout" hidden>Sign out</a>
+  </header>
+
+  <main>
+    <form id="form">
+      <label class="field">Project
+        <input id="project" list="projects" autocomplete="off" spellcheck="false" disabled placeholder="Loading projects">
+        <datalist id="projects"></datalist>
+      </label>
+      <label class="field">Service account
+        <select id="account" disabled><option value="">Loading accounts</option></select>
+      </label>
+      <label class="field wide">Or ask in your own words
+        <input id="question" maxlength="500" placeholder="what breaks if the billing account is deleted?" autocomplete="off">
+      </label>
+      <button id="go" type="submit" disabled>Trace impact</button>
+    </form>
+
+    <section id="status" role="status" aria-live="polite">
+      <p>Pick a service account or type a question, then trace its impact.</p>
+    </section>
+
+    <section id="result" hidden>
+      <h2 id="headline"></h2>
+      <p id="target" class="mono"></p>
+      <div class="split">
+        <figure>
+          <svg id="map" viewBox="-220 -220 440 440" role="img" aria-label="Ring map of dependencies. The list beside it has the same information."></svg>
+          <figcaption><span class="key high">High: running</span><span class="key medium">Medium: runs later</span><span class="key low">Low: stopped</span></figcaption>
+        </figure>
+        <div>
+          <p id="explanation"></p>
+          <div id="unchecked" class="warning" hidden><h3>Check these by hand</h3><ul></ul></div>
+          <ol id="uses"></ol>
+        </div>
+      </div>
+      <div class="facts">
+        <div><h3>Access it holds</h3><ul id="roles"></ul></div>
+        <div><h3>Who can act as it</h3><ul id="actors"></ul></div>
+        <div><h3>Not checked</h3><ul id="blind"></ul><p id="past"></p></div>
+      </div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
