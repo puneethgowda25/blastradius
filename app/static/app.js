@@ -152,6 +152,10 @@ $("form").addEventListener("submit", async event => {
   ready();
 });
 $("project").addEventListener("change", loadTargets);
+// A datalist only suggests what matches the text in the box, so empty it while choosing.
+let chosenProject = "";
+$("project").addEventListener("focus", () => { chosenProject = $("project").value; $("project").value = ""; });
+$("project").addEventListener("blur", () => { $("project").value ||= chosenProject; });
 $("kind").addEventListener("change", () => { $("question").value = ""; fillTargets(); });
 $("target").addEventListener("change", () => { $("question").value = ""; ready(); });
 $("question").addEventListener("input", ready);

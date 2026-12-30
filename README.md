@@ -12,7 +12,7 @@ Design: [docs/superpowers/specs/2026-12-30-blastradius-design.md](docs/superpowe
 | 2. Gemini and web page (local) | Done |
 | 3. Cloud Run deploy and login | Deployed, sign-in check by a person pending |
 | 4. Tables and regions | Deployed |
-| 5. Testing and demo | Not started |
+| 5. Testing and demo | In progress: accuracy checked on one project; second project pending |
 
 ## Phase 1: core logic
 `app/collector.py` reads Asset Inventory and IAM policies, `app/graph.py` finds what
