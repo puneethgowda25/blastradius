@@ -28,3 +28,10 @@ No gradients, glass, glow, badges or icons.
 ## Liveliness and quality
 Focal point: the headline and map. Motif: rings. Radius: 12px panels, 8px controls.
 Palette: neutrals, one accent, three status colours. Button text names its action.
+
+## Sign-in page redesign (2026-12-31), scoped
+R-02, R-17, R-38 pass: no em dash, no invented figures or names; the map is unlabelled decoration.
+R-03 pass: 0px overflow at 375px. R-25 pass: same colour pairs as the main page. R-26, R-32 pass:
+one link, reached by Tab with visible focus. R-39 pass: svg hidden from screen readers, pulse ends
+after 4.4s and stops under reduced motion. Screenshots run in dark, light and phone widths.
+Purpose: rings repeat the result map; monospace marks the three things you can check.

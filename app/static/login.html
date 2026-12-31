@@ -6,13 +6,30 @@
   <title>BlastRadius: sign in</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/login.js"></script>
 </head>
-<body>
+<body class="login">
   <main>
-    <h1>Blast<span>Radius</span></h1>
-    <p>See what depends on a resource before you change or remove it.</p>
-    <p>For company accounts only.</p>
-    <a class="signin" href="/login">Sign in with Google</a>
+    <div>
+      <p class="brand">Blast<span>Radius</span></p>
+      <h1>Know what breaks before you delete it</h1>
+      <dl>
+        <dt>Service account</dt><dd>What runs as it, and who can act as it</dd>
+        <dt>BigQuery table</dt><dd>Which views read it</dd>
+        <dt>Region</dt><dd>What sits there if it goes down</dd>
+      </dl>
+      <a class="signin" href="/login">Sign in with Google</a>
+      <p class="small">Company accounts only. Read-only: it never changes your project.</p>
+    </div>
+    <svg viewBox="-200 -200 400 400" aria-hidden="true">
+      <circle class="ring" r="75"/><circle class="ring" r="130"/><circle class="ring" r="185"/>
+      <circle class="wave" r="185"/>
+      <path class="spoke" d="M0 0 L53 -53 M0 0 L-70 26 M0 0 L22 128 M0 0 L-113 -65 M0 0 L175 60"/>
+      <circle class="dot high" cx="53" cy="-53" r="10"/><circle class="dot high" cx="-70" cy="26" r="10"/>
+      <circle class="dot medium" cx="22" cy="128" r="10"/><circle class="dot medium" cx="-113" cy="-65" r="10"/>
+      <circle class="dot low" cx="175" cy="60" r="10"/>
+      <circle class="core" r="18"/>
+    </svg>
   </main>
 </body>
 </html>
